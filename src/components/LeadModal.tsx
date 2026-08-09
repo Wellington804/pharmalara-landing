@@ -31,51 +31,23 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const leadPayload = {
-      name,
-      pharmacy_name: pharmacyName,
-      email,
-      phone,
-      plan_name: planName || "Teste Grátis 14 Dias",
-      _subject: `🔥 Novo Lead Pharmalara Suite: ${name} - ${pharmacyName}`,
-      _template: "table",
-      _captcha: "false",
-    };
-
     try {
-      // 1. Enviar notificação por e-mail via FormSubmit para wellingtonnunes511@gmail.com
-      await fetch("https://formsubmit.co/ajax/wellingtonnunes511@gmail.com", {
+      // 1. Processar envio por e-mail e gravação no Supabase via Serverless Function (/api/lead)
+      await fetch("/api/lead", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(leadPayload),
-      });
-    } catch (err) {
-      console.warn("Erro ao enviar notificação de e-mail:", err);
-    }
-
-    try {
-      // 2. Salvar o pedido de teste na tabela de Tenants (Farmácias Pendentes) no Supabase
-      fetch("https://eheyvbkfwlwvobppiygi.supabase.co/rest/v1/tenants", {
-        method: "POST",
-        headers: {
-          apikey: "sb_publishable_4PJSCCRTd0rwr0yZf5E-vw_Y5fV5nFp",
-          Authorization: "Bearer sb_publishable_4PJSCCRTd0rwr0yZf5E-vw_Y5fV5nFp",
-          "Content-Type": "application/json",
-          Prefer: "return=minimal",
         },
         body: JSON.stringify({
-          name: pharmacyName,
-          phone: `${phone} (${name})`,
-          address: `E-mail: ${email}`,
-          plan: planName ? planName.toLowerCase() : "basico",
-          status: "pendente",
+          name,
+          pharmacy_name: pharmacyName,
+          email,
+          phone,
+          plan_name: planName || "Teste Grátis 14 Dias",
         }),
-      }).catch(() => {});
-    } catch {
-      // Ignorar em caso de indisponibilidade de rede
+      });
+    } catch (err) {
+      console.warn("Erro ao processar lead:", err);
     }
 
     setIsSubmitting(false);
