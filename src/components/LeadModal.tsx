@@ -15,6 +15,16 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  const handleClose = () => {
+    setSubmitted(false);
+    setIsSubmitting(false);
+    setName("");
+    setPharmacyName("");
+    setEmail("");
+    setPhone("");
+    onClose();
+  };
+
   if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -78,7 +88,7 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
       <div className="stitch-card max-w-lg w-full p-6 sm:p-8 border border-white/20 shadow-2xl rounded-3xl relative animate-in fade-in zoom-in duration-200">
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           className="absolute top-5 right-5 text-slate-400 hover:text-white p-1 rounded-full hover:bg-white/10"
         >
           <X className="w-5 h-5" />
@@ -96,10 +106,7 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
             <div className="pt-2">
               <button
                 type="button"
-                onClick={() => {
-                  setSubmitted(false);
-                  onClose();
-                }}
+                onClick={handleClose}
                 className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-8 py-3 rounded-xl transition cursor-pointer shadow-lg shadow-emerald-600/30"
               >
                 Concluir
