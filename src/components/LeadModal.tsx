@@ -57,8 +57,8 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
     }
 
     try {
-      // 2. Salvar no banco de dados Supabase
-      fetch("https://eheyvbkfwlwvobppiygi.supabase.co/rest/v1/leads", {
+      // 2. Salvar o pedido de teste na tabela de Tenants (Farmácias Pendentes) no Supabase
+      fetch("https://eheyvbkfwlwvobppiygi.supabase.co/rest/v1/tenants", {
         method: "POST",
         headers: {
           apikey: "sb_publishable_4PJSCCRTd0rwr0yZf5E-vw_Y5fV5nFp",
@@ -67,16 +67,15 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
           Prefer: "return=minimal",
         },
         body: JSON.stringify({
-          name,
-          pharmacy_name: pharmacyName,
-          email,
-          phone,
-          plan_name: planName || "Teste Grátis 14 Dias",
-          created_at: new Date().toISOString(),
+          name: pharmacyName,
+          phone: `${phone} (${name})`,
+          address: `E-mail: ${email}`,
+          plan: planName ? planName.toLowerCase() : "basico",
+          status: "pendente",
         }),
       }).catch(() => {});
     } catch {
-      // Ignorar caso a tabela não exista no Supabase
+      // Ignorar em caso de indisponibilidade de rede
     }
 
     setIsSubmitting(false);
