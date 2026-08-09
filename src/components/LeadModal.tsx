@@ -12,28 +12,42 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
   const [pharmacyName, setPharmacyName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [whatsappUrl, setWhatsappUrl] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsSubmitting(true);
 
-    const message = `👋 *Olá! Gostaria de testar o Pharmalara Suite!*\n\n` +
-      `👤 *Nome:* ${name}\n` +
-      `🏢 *Farmácia:* ${pharmacyName}\n` +
-      `📧 *E-mail:* ${email}\n` +
-      `📱 *Telefone/WhatsApp:* ${phone}\n` +
-      `${planName ? `🎯 *Plano de Interesse:* ${planName}\n` : ""}\n` +
-      `Solicito meu acesso de 14 dias grátis sem compromisso!`;
+    const leadPayload = {
+      name,
+      pharmacy_name: pharmacyName,
+      email,
+      phone,
+      plan_name: planName || "Teste Grátis 14 Dias",
+      _subject: `🔥 Novo Lead Pharmalara Suite: ${name} - ${pharmacyName}`,
+      _template: "table",
+      _captcha: "false",
+    };
 
-    const encodedText = encodeURIComponent(message);
-    const targetUrl = `https://wa.me/5582987767347?text=${encodedText}`;
-    setWhatsappUrl(targetUrl);
-
-    // Tentar salvar no Supabase (se a tabela de leads existir)
     try {
+      // 1. Enviar notificação por e-mail via FormSubmit para wellingtonnunes511@gmail.com
+      await fetch("https://formsubmit.co/ajax/wellingtonnunes511@gmail.com", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(leadPayload),
+      });
+    } catch (err) {
+      console.warn("Erro ao enviar notificação de e-mail:", err);
+    }
+
+    try {
+      // 2. Salvar no banco de dados Supabase
       fetch("https://eheyvbkfwlwvobppiygi.supabase.co/rest/v1/leads", {
         method: "POST",
         headers: {
@@ -52,11 +66,10 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
         }),
       }).catch(() => {});
     } catch {
-      // Ignorar caso a tabela ainda não exista no Supabase
+      // Ignorar caso a tabela não exista no Supabase
     }
 
-    // Abrir WhatsApp em nova aba
-    window.open(targetUrl, "_blank");
+    setIsSubmitting(false);
     setSubmitted(true);
   };
 
@@ -78,28 +91,18 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
             </div>
             <h3 className="text-2xl font-bold text-white">Solicitação Recebida com Sucesso!</h3>
             <p className="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed">
-              Obrigado, <strong>{name}</strong>! Redirecionamos seus dados para nosso WhatsApp de atendimento <strong>(82) 98776-7347</strong>.
+              Obrigado, <strong>{name}</strong>! Recebemos sua solicitação de teste do <strong>Pharmalara Suite</strong>. Nossa equipe especializada entrará em contato com você em breve pelo seu e-mail/WhatsApp.
             </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-2 pt-2">
-              {whatsappUrl && (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-6 py-3 rounded-xl transition inline-flex items-center justify-center gap-2"
-                >
-                  Abrir WhatsApp Agora 💬
-                </a>
-              )}
+            <div className="pt-2">
               <button
                 type="button"
                 onClick={() => {
                   setSubmitted(false);
                   onClose();
                 }}
-                className="bg-white/10 hover:bg-white/20 text-slate-300 font-semibold text-xs px-5 py-3 rounded-xl transition cursor-pointer"
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-8 py-3 rounded-xl transition cursor-pointer shadow-lg shadow-emerald-600/30"
               >
-                Fechar
+                Concluir
               </button>
             </div>
           </div>
@@ -170,9 +173,10 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
 
             <button
               type="submit"
-              className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-3.5 rounded-xl shadow-lg shadow-emerald-600/30 hover:scale-[1.02] transition-all cursor-pointer"
+              disabled={isSubmitting}
+              className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold text-xs py-3.5 rounded-xl shadow-lg shadow-emerald-600/30 hover:scale-[1.02] transition-all cursor-pointer flex items-center justify-center gap-2"
             >
-              Liberar Meu Acesso de 14 Dias Grátis
+              {isSubmitting ? "Enviando solicitação..." : "Liberar Meu Acesso de 14 Dias Grátis"}
             </button>
 
             <p className="text-[10px] text-slate-500 text-center flex items-center justify-center gap-1">
