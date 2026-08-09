@@ -91,7 +91,7 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
             </div>
             <h3 className="text-2xl font-bold text-white">Solicitação Recebida com Sucesso!</h3>
             <p className="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed">
-              Obrigado, <strong>{name}</strong>! Recebemos sua solicitação de teste do <strong>Pharmalara Suite</strong>. Nossa equipe especializada entrará em contato com você em breve pelo seu e-mail/WhatsApp.
+              Obrigado, <strong>{name}</strong>! Sua solicitação foi recebida com sucesso. Nossa equipe técnica entrará em contato com você em breve.
             </p>
             <div className="pt-2">
               <button
