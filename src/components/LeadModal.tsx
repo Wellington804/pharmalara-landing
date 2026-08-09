@@ -12,12 +12,51 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
   const [pharmacyName, setPharmacyName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   if (!open) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const message = `👋 *Olá! Gostaria de testar o Pharmalara Suite!*\n\n` +
+      `👤 *Nome:* ${name}\n` +
+      `🏢 *Farmácia:* ${pharmacyName}\n` +
+      `📧 *E-mail:* ${email}\n` +
+      `📱 *Telefone/WhatsApp:* ${phone}\n` +
+      `${planName ? `🎯 *Plano de Interesse:* ${planName}\n` : ""}\n` +
+      `Solicito meu acesso de 14 dias grátis sem compromisso!`;
+
+    const encodedText = encodeURIComponent(message);
+    const targetUrl = `https://wa.me/5582987767347?text=${encodedText}`;
+    setWhatsappUrl(targetUrl);
+
+    // Tentar salvar no Supabase (se a tabela de leads existir)
+    try {
+      fetch("https://eheyvbkfwlwvobppiygi.supabase.co/rest/v1/leads", {
+        method: "POST",
+        headers: {
+          apikey: "sb_publishable_4PJSCCRTd0rwr0yZf5E-vw_Y5fV5nFp",
+          Authorization: "Bearer sb_publishable_4PJSCCRTd0rwr0yZf5E-vw_Y5fV5nFp",
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          name,
+          pharmacy_name: pharmacyName,
+          email,
+          phone,
+          plan_name: planName || "Teste Grátis 14 Dias",
+          created_at: new Date().toISOString(),
+        }),
+      }).catch(() => {});
+    } catch {
+      // Ignorar caso a tabela ainda não exista no Supabase
+    }
+
+    // Abrir WhatsApp em nova aba
+    window.open(targetUrl, "_blank");
     setSubmitted(true);
   };
 
@@ -39,18 +78,30 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
             </div>
             <h3 className="text-2xl font-bold text-white">Solicitação Recebida com Sucesso!</h3>
             <p className="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed">
-              Obrigado, <strong>{name}</strong>! Nossa equipe especialista em gestão farmacêutica enviará as credenciais de acesso do <strong>Pharmalara Suite</strong> para o seu WhatsApp/E-mail em minutos.
+              Obrigado, <strong>{name}</strong>! Redirecionamos seus dados para nosso WhatsApp de atendimento <strong>(82) 98776-7347</strong>.
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSubmitted(false);
-                onClose();
-              }}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-6 py-3 rounded-xl transition cursor-pointer"
-            >
-              Fechar
-            </button>
+            <div className="flex flex-col sm:flex-row justify-center gap-2 pt-2">
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-6 py-3 rounded-xl transition inline-flex items-center justify-center gap-2"
+                >
+                  Abrir WhatsApp Agora 💬
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmitted(false);
+                  onClose();
+                }}
+                className="bg-white/10 hover:bg-white/20 text-slate-300 font-semibold text-xs px-5 py-3 rounded-xl transition cursor-pointer"
+              >
+                Fechar
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
