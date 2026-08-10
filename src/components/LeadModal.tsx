@@ -51,14 +51,13 @@ export function LeadModal({ open, onClose, planName }: LeadModalProps) {
         throw new Error("Serverless API non-ok");
       }
     } catch {
-      // Fallback direto resiliente
+      // Fallback resiliente usando a chave pública (publishable)
       try {
-        const k = atob("c2Jfc2VjcmV0XzBwSUQ2SjA1eUt3UWhHOWRHUVUtT0FfWTJacjVpaDk=");
+        const pubKey = "sb_publishable_4PJSCCRTd0rwr0yZf5E-vw_Y5fV5nFp";
         fetch("https://eheyvbkfwlwvobppiygi.supabase.co/rest/v1/tenants", {
           method: "POST",
           headers: {
-            apikey: k,
-            Authorization: `Bearer ${k}`,
+            apikey: pubKey,
             "Content-Type": "application/json",
             Prefer: "return=minimal",
           },
